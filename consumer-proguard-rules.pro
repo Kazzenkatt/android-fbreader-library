@@ -22,13 +22,22 @@
 }
 -keep class org.geometerplus.zlibrary.core.filesystem.ZLFile
 -keepclassmembers class org.geometerplus.zlibrary.core.filesystem.ZLFile {
-    public static ** createFileByPath(**);
+    public long lastModified();
+    public static ** createFileByPath(...);
     public ** children();
     public boolean exists();
     public boolean isDirectory();
     public ** getInputStream();
     public ** getPath();
     public long size();
+}
+-keep class org.geometerplus.zlibrary.core.fonts.FileInfo
+-keepclassmembers class org.geometerplus.zlibrary.core.fonts.FileInfo {
+		public <init>(...);
+}
+-keep class org.geometerplus.zlibrary.core.drm.FileEncryptionInfo
+-keepclassmembers class org.geometerplus.zlibrary.core.drm.FileEncryptionInfo {
+		public <init>(...);
 }
 -keep class org.geometerplus.zlibrary.core.image.ZLImage
 -keep class org.geometerplus.zlibrary.core.image.ZLFileImage
@@ -45,7 +54,7 @@
 }
 -keep class org.geometerplus.fbreader.formats.NativeFormatPlugin
 -keepclassmembers class org.geometerplus.fbreader.formats.NativeFormatPlugin {
-    public static ** create(**);
+    public static ** create(...);
 }
 -keep class org.geometerplus.zlibrary.core.encodings.Encoding
 -keepclassmembers class org.geometerplus.zlibrary.core.encodings.Encoding {
@@ -74,33 +83,45 @@
     public ** getTitle();
     public ** getLanguage();
     public ** getEncodingNoDetection();
-    public void setTitle(**);
-    public void setSeriesInfo(**,**);
-    public void setLanguage(**);
-    public void setEncoding(**);
-    public void addAuthor(**,**);
-    public void addTag(**);
-    public void addUid(**);
+    public void setTitle(...);
+    public void setSeriesInfo(...);
+    public void setLanguage(...);
+    public void setEncoding(...);
+    public void addAuthor(...);
+    public void addTag(...);
+    public void addUid(...);
 }
 -keep class org.geometerplus.fbreader.book.Tag
 -keepclassmembers class org.geometerplus.fbreader.book.Tag {
-    public static ** getTag(**,**);
+    public static ** getTag(...);
 }
 -keepclassmembers class org.geometerplus.fbreader.bookmodel.BookModelImpl {
-		public void addImage(**,**);
+		public void addImage(...);
 }
 -keep class org.geometerplus.fbreader.bookmodel.NativeBookModel
 -keepclassmembers class org.geometerplus.fbreader.bookmodel.NativeBookModel {
 		public ** Book;
-		public void initInternalHyperlinks(**,**,int);
-		public void addTOCItem(**,int);
+		public void initInternalHyperlinks(...);
+		public void addTOCItem(...);
 		public void leaveTOCItem();
-		public ** createTextModel(**,**,int,int[],int[],int[],int[],byte[],**,**,int);
-		public void setBookTextModel(**);
-		public void setFootnoteModel(**);
+		public ** createTextModel(...);
+		public void setBookTextModel(...);
+		public void setFootnoteModel(...);
+}
+-keep class org.geometerplus.fbreader.bookmodel.BookModel
+-keepclassmembers class org.geometerplus.fbreader.bookmodel.BookModel {
+		public void addTOCItem(...);
+		public void leaveTOCItem();
+		public ** createTextModel(...);
+		public void setBookTextModel(...);
+		public void setFootnoteModel(...);
+		public void addImage(...);
+		public void registerFontFamilyList(...);
+		public void registerFontEntry(...);
+		public void initInternalHyperlinks(...);
 }
 -keepclassmembers class org.geometerplus.fbreader.bookmodel.BookReadingException {
-    public static void throwForFile(**,**);
+    public static void throwForFile(...);
 }
 
 -keepclasseswithmembernames class * {
