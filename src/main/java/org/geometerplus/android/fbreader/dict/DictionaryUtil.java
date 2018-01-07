@@ -113,7 +113,7 @@ public abstract class DictionaryUtil {
 			// does nothing; implement in subclasses
 		}
 
-		abstract void open(String text, Runnable outliner, FBReaderMainActivity fbreader, PopupFrameMetric frameMetrics);
+		abstract void open(String text, Runnable outliner, Activity fbreader, PopupFrameMetric frameMetrics);
 	}
 
 	private static class PlainPackageInfo extends PackageInfo {
@@ -122,7 +122,7 @@ public abstract class DictionaryUtil {
 		}
 
 		@Override
-		void open(String text, Runnable outliner, FBReaderMainActivity fbreader, PopupFrameMetric frameMetrics) {
+		void open(String text, Runnable outliner, Activity fbreader, PopupFrameMetric frameMetrics) {
 			final Intent intent = getActionIntent(text);
 			intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
 			intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
@@ -154,8 +154,6 @@ public abstract class DictionaryUtil {
 			final PackageInfo info;
 			if ("dictan".equals(id)) {
 				info = new Dictan(id, title);
-			} else if ("ABBYY Lingvo".equals(id)) {
-				info = new Lingvo(id, title);
 			} else if ("ColorDict".equals(id)) {
 				info = new ColorDict(id, title);
 			} else {
@@ -225,7 +223,6 @@ public abstract class DictionaryUtil {
 				);
 				myActivity.runOnUiThread(new Runnable() {
 					public void run() {
-						OpenDictionary.collect(myActivity, ourInfos);
 						if (myPostAction != null) {
 							myPostAction.run();
 						}
@@ -344,7 +341,7 @@ public abstract class DictionaryUtil {
 		}
 	}
 
-	public static void openTextInDictionary(final FBReaderMainActivity fbreader, String text, boolean singleWord, int selectionTop, int selectionBottom, final Runnable outliner) {
+	public static void openTextInDictionary(final Activity fbreader, String text, boolean singleWord, int selectionTop, int selectionBottom, final Runnable outliner) {
 		final String textToTranslate;
 		if (singleWord) {
 			int start = 0;

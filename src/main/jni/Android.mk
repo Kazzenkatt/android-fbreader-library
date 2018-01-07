@@ -30,7 +30,7 @@ include $(BUILD_STATIC_LIBRARY)
 include $(CLEAR_VARS)
 
 LOCAL_MODULE                  := NativeFormats-v4
-LOCAL_CFLAGS                  := -Wall
+LOCAL_CFLAGS                  := -Wall -Wno-narrowing
 LOCAL_LDLIBS                  := -lz -llog
 LOCAL_STATIC_LIBRARIES        := expat
 

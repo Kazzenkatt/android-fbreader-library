@@ -48,7 +48,7 @@ public abstract class ZLApplication {
 		ourInstance = this;
 	}
 
-	protected final void setView(ZLView view) {
+	public final void setView(ZLView view) {
 		if (view != null) {
 			myView = view;
 			final ZLViewWidget widget = getViewWidget();

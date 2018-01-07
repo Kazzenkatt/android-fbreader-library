@@ -46,6 +46,13 @@ public class ZLAndroidWidget extends MainView implements ZLViewWidget, View.OnLo
 	private final BitmapManagerImpl myBitmapManager = new BitmapManagerImpl(this);
 	private Bitmap myFooterBitmap;
 	private final SystemInfo mySystemInfo;
+  
+  public static class ZLApplicationInstance {
+    public ZLApplication Instance() {
+      return org.geometerplus.zlibrary.core.application.ZLApplication.Instance();
+    }
+  }
+  public ZLApplicationInstance ZLApplication = new ZLApplicationInstance();
 
 	public ZLAndroidWidget(Context context, AttributeSet attrs, int defStyle) {
 		super(context, attrs, defStyle);
@@ -230,7 +237,7 @@ public class ZLAndroidWidget extends MainView implements ZLViewWidget, View.OnLo
 		postInvalidate();
 	}
 
-	void drawOnBitmap(Bitmap bitmap, ZLView.PageIndex index) {
+	public void drawOnBitmap(Bitmap bitmap, ZLView.PageIndex index) {
 		final ZLView view = ZLApplication.Instance().getCurrentView();
 		if (view == null) {
 			return;
@@ -557,7 +564,7 @@ public class ZLAndroidWidget extends MainView implements ZLViewWidget, View.OnLo
 		return view.getScrollbarFullSize();
 	}
 
-	private int getMainAreaHeight() {
+	public int getMainAreaHeight() {
 		final ZLView.FooterArea footer = ZLApplication.Instance().getCurrentView().getFooterArea();
 		return footer != null ? getHeight() - footer.getHeight() : getHeight();
 	}

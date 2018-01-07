@@ -61,7 +61,7 @@ public abstract class Util implements UserRegistrationConstants {
 		return NetworkLibrary.Instance(Paths.systemInfo(context));
 	}
 
-	static void initLibrary(final Activity activity, final ZLNetworkContext nc, final Runnable action) {
+	public static void initLibrary(final Activity activity, final ZLNetworkContext nc, final Runnable action) {
 		Config.Instance().runOnConnect(new Runnable() {
 			public void run() {
 				UIUtil.wait("loadingNetworkLibrary", new Runnable() {

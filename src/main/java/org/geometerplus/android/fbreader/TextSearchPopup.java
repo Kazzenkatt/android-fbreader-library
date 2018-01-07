@@ -19,6 +19,7 @@
 
 package org.geometerplus.android.fbreader;
 
+import android.app.Activity;
 import android.view.View;
 import android.widget.RelativeLayout;
 
@@ -28,10 +29,10 @@ import org.geometerplus.zlibrary.core.resources.ZLResource;
 import org.geometerplus.fbreader.fbreader.ActionCode;
 import org.geometerplus.fbreader.fbreader.FBReaderApp;
 
-final class TextSearchPopup extends PopupPanel implements View.OnClickListener {
-	final static String ID = "TextSearchPopup";
+public final class TextSearchPopup extends PopupPanel implements View.OnClickListener {
+	public final static String ID = "TextSearchPopup";
 
-	TextSearchPopup(FBReaderApp fbReader) {
+	public TextSearchPopup(FBReaderApp fbReader) {
 		super(fbReader);
 	}
 
@@ -47,7 +48,7 @@ final class TextSearchPopup extends PopupPanel implements View.OnClickListener {
 	}
 
 	@Override
-	public synchronized void createControlPanel(FBReader activity, RelativeLayout root) {
+	public synchronized void createControlPanel(Activity activity, RelativeLayout root) {
 		if (myWindow != null && activity == myWindow.getContext()) {
 			return;
 		}
@@ -82,18 +83,16 @@ final class TextSearchPopup extends PopupPanel implements View.OnClickListener {
 	}
 
 	public void onClick(View view) {
-		switch (view.getId()) {
-			case R.id.search_panel_previous:
-				Application.runAction(ActionCode.FIND_PREVIOUS);
-				break;
-			case R.id.search_panel_next:
-				Application.runAction(ActionCode.FIND_NEXT);
-				break;
-			case R.id.search_panel_close:
-				Application.runAction(ActionCode.CLEAR_FIND_RESULTS);
-				storePosition();
-				StartPosition = null;
-				Application.hideActivePopup();
+		int id = view.getId();
+		if (id ==  R.id.search_panel_previous)
+			Application.runAction(ActionCode.FIND_PREVIOUS);
+		if (id ==  R.id.search_panel_next)
+			Application.runAction(ActionCode.FIND_NEXT);
+		if (id ==  R.id.search_panel_close) {
+			Application.runAction(ActionCode.CLEAR_FIND_RESULTS);
+			storePosition();
+			StartPosition = null;
+			Application.hideActivePopup();
 		}
 	}
 }

@@ -40,12 +40,12 @@ import org.geometerplus.fbreader.fbreader.options.*;
 import org.geometerplus.fbreader.util.FixedTextSnippet;
 import org.geometerplus.fbreader.util.TextSnippet;
 
-public final class FBView extends ZLTextView {
+public class FBView extends ZLTextView {
 	private final FBReaderApp myReader;
 	private final ViewOptions myViewOptions;
 	private final BookElementManager myBookElementManager;
 
-	FBView(FBReaderApp reader) {
+	public FBView(FBReaderApp reader) {
 		super(reader);
 		myReader = reader;
 		myViewOptions = reader.ViewOptions;
@@ -77,7 +77,7 @@ public final class FBView extends ZLTextView {
 		return myZoneMap;
 	}
 
-	private void onFingerSingleTapLastResort(int x, int y) {
+	public void onFingerSingleTapLastResort(int x, int y) {
 		myReader.runAction(getZoneMap().getActionByCoordinates(
 			x, y, getContextWidth(), getContextHeight(),
 			isDoubleTapSupported() ? TapZoneMap.Tap.singleNotDoubleTap : TapZoneMap.Tap.singleTap
@@ -445,7 +445,7 @@ public final class FBView extends ZLTextView {
 		return myViewOptions.getColorProfile().HighlightingForegroundOption.getValue();
 	}
 
-	private abstract class Footer implements FooterArea {
+	public abstract class Footer implements FooterArea {
 		private Runnable UpdateTask = new Runnable() {
 			public void run() {
 				myReader.getViewWidget().repaint();
@@ -563,7 +563,7 @@ public final class FBView extends ZLTextView {
 		}
 	}
 
-	private class FooterOldStyle extends Footer {
+	public class FooterOldStyle extends Footer {
 		public synchronized void paint(ZLPaintContext context) {
 			final ZLFile wallpaper = getWallpaperFile();
 			if (wallpaper != null) {
@@ -631,7 +631,7 @@ public final class FBView extends ZLTextView {
 		}
 	}
 
-	private class FooterNewStyle extends Footer {
+	public class FooterNewStyle extends Footer {
 		public synchronized void paint(ZLPaintContext context) {
 			final ColorProfile cProfile = myViewOptions.getColorProfile();
 			context.clear(cProfile.FooterNGBackgroundOption.getValue());
@@ -696,7 +696,7 @@ public final class FBView extends ZLTextView {
 		}
 	}
 
-	private Footer myFooter;
+	public Footer myFooter;
 
 	@Override
 	public Footer getFooterArea() {

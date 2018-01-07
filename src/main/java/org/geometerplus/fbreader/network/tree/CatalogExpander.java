@@ -25,11 +25,11 @@ import org.geometerplus.zlibrary.core.network.ZLNetworkException;
 import org.geometerplus.fbreader.network.*;
 import org.geometerplus.fbreader.network.authentication.NetworkAuthenticationManager;
 
-class CatalogExpander extends NetworkItemsLoader {
+public class CatalogExpander extends NetworkItemsLoader {
 	private final boolean myAuthenticate;
 	private final boolean myResumeNotLoad;
 
-	CatalogExpander(ZLNetworkContext nc, NetworkCatalogTree tree, boolean authenticate, boolean resumeNotLoad) {
+	public CatalogExpander(ZLNetworkContext nc, NetworkCatalogTree tree, boolean authenticate, boolean resumeNotLoad) {
 		super(nc, tree);
 		myAuthenticate = authenticate;
 		myResumeNotLoad = resumeNotLoad;

@@ -43,7 +43,7 @@ public abstract class Config {
 		Collections.synchronizedMap(new HashMap<StringPair,String>());
 	private final Set<String> myCachedGroups = new HashSet<String>();
 
-	public final String getValue(StringPair id, String defaultValue) {
+	public String getValue(StringPair id, String defaultValue) {
 		String value = myCache.get(id);
 		if (value == null) {
 			if (myCachedGroups.contains(id.Group)) {
@@ -63,7 +63,7 @@ public abstract class Config {
 		return value != myNullString ? value : defaultValue;
 	}
 
-	public final void setValue(StringPair id, String value) {
+	public void setValue(StringPair id, String value) {
 		final String oldValue = myCache.get(id);
 		if (oldValue != null && oldValue.equals(value)) {
 			return;
@@ -90,7 +90,7 @@ public abstract class Config {
 		}
 	}
 
-	public final void unsetValue(StringPair id) {
+	public void unsetValue(StringPair id) {
 		myCache.put(id, myNullString);
 		unsetValueInternal(id.Group, id.Name);
 	}

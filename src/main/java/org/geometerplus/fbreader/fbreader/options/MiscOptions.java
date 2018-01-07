@@ -23,7 +23,7 @@ import org.geometerplus.zlibrary.core.options.*;
 import org.geometerplus.fbreader.fbreader.DurationEnum;
 
 public class MiscOptions {
-	public final ZLBooleanOption AllowScreenBrightnessAdjustment;
+	public ZLBooleanOption AllowScreenBrightnessAdjustment;
 	public final ZLStringOption TextSearchPattern;
 
 	public final ZLBooleanOption EnableDoubleTap;

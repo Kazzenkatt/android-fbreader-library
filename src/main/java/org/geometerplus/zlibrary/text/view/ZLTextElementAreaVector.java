@@ -21,7 +21,7 @@ package org.geometerplus.zlibrary.text.view;
 
 import java.util.*;
 
-final class ZLTextElementAreaVector {
+public class ZLTextElementAreaVector {
 	private final List<ZLTextElementArea> myAreas =
 		Collections.synchronizedList(new ArrayList<ZLTextElementArea>());
 	private final List<ZLTextRegion> myElementRegions = new ArrayList<ZLTextRegion>();
@@ -139,7 +139,7 @@ final class ZLTextElementAreaVector {
 		}
 	}
 
-	ZLTextRegion getRegion(ZLTextRegion.Soul soul) {
+	public ZLTextRegion getRegion(ZLTextRegion.Soul soul) {
 		if (soul == null) {
 			return null;
 		}

@@ -38,8 +38,8 @@ import org.geometerplus.fbreader.Paths;
 
 public final class AndroidFontUtil {
 	private static volatile Map<String,String[]> ourFontAssetMap;
-	private static volatile Map<String,File[]> ourFontFileMap;
-	private static volatile Set<File> ourFileSet;
+	public static volatile Map<String,File[]> ourFontFileMap;
+	public static volatile Set<File> ourFileSet;
 	private static volatile long ourTimeStamp;
 
 	private static Map<String,String[]> getFontAssetMap() {
@@ -128,7 +128,7 @@ public final class AndroidFontUtil {
 		families.addAll(familySet);
 	}
 
-	private static final HashMap<String,Typeface[]> ourTypefaces = new HashMap<String,Typeface[]>();
+	public static final HashMap<String,Typeface[]> ourTypefaces = new HashMap<String,Typeface[]>();
 
 	private static Typeface createTypefaceFromAsset(Typeface[] typefaces, String family, int style) {
 		final String[] assets = getFontAssetMap().get(family);

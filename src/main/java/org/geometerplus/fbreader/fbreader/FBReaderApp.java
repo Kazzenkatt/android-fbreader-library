@@ -39,7 +39,7 @@ import org.geometerplus.fbreader.formats.*;
 import org.geometerplus.fbreader.network.sync.SyncData;
 import org.geometerplus.fbreader.util.*;
 
-public final class FBReaderApp extends ZLApplication {
+public class FBReaderApp extends ZLApplication {
 	public interface ExternalFileOpener {
 		public void openFile(ExternalFormatPlugin plugin, Book book, Bookmark bookmark);
 	}
@@ -62,8 +62,8 @@ public final class FBReaderApp extends ZLApplication {
 
 	private final ZLKeyBindings myBindings = new ZLKeyBindings();
 
-	public final FBView BookTextView;
-	public final FBView FootnoteView;
+	public FBView BookTextView;
+	public FBView FootnoteView;
 	private String myFootnoteModelId;
 
 	public volatile BookModel Model;

@@ -1,3 +1,4 @@
+
 /*
  * Copyright (C) 2007-2015 FBReader.ORG Limited <contact@fbreader.org>
  *
@@ -52,7 +53,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 	private int myOverlappingValue;
 
 	private ZLTextPage myPreviousPage = new ZLTextPage();
-	private ZLTextPage myCurrentPage = new ZLTextPage();
+	public ZLTextPage myCurrentPage = new ZLTextPage();
 	private ZLTextPage myNextPage = new ZLTextPage();
 
 	private final HashMap<ZLTextLineInfo,ZLTextLineInfo> myLineInfoCache = new HashMap<ZLTextLineInfo,ZLTextLineInfo>();
@@ -60,7 +61,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 	private ZLTextRegion.Soul myOutlinedRegionSoul;
 	private boolean myShowOutline = true;
 
-	private final ZLTextSelection mySelection = new ZLTextSelection(this);
+	public final ZLTextSelection mySelection = new ZLTextSelection(this);
 	private final Set<ZLTextHighlighting> myHighlightings =
 		Collections.synchronizedSet(new TreeSet<ZLTextHighlighting>());
 
@@ -403,7 +404,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 		}
 	}
 
-	private void drawSelectionCursor(ZLPaintContext context, ZLTextPage page, SelectionCursor.Which which) {
+	public void drawSelectionCursor(ZLPaintContext context, ZLTextPage page, SelectionCursor.Which which) {
 		final ZLTextSelection.Point pt = getSelectionCursorPoint(page, which);
 		if (pt != null) {
 			SelectionCursor.draw(context, which, pt.X, pt.Y, getSelectionBackgroundColor());
@@ -702,13 +703,13 @@ public abstract class ZLTextView extends ZLTextViewBase {
 		public final int Current;
 		public final int Total;
 
-		PagePosition(int current, int total) {
+		public PagePosition(int current, int total) {
 			Current = current;
 			Total = total;
 		}
 	}
 
-	public final synchronized PagePosition pagePosition() {
+	public synchronized PagePosition pagePosition() {
 		int current = computeTextPageNumber(getCurrentCharNumber(PageIndex.current, false));
 		int total = computeTextPageNumber(sizeOfFullText());
 
@@ -759,7 +760,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 		return RationalNumber.create(position.Current, position.Total);
 	}
 
-	public final synchronized void gotoPage(int page) {
+	public synchronized void gotoPage(int page) {
 		if (myModel == null || myModel.getParagraphsNumber() == 0) {
 			return;
 		}
@@ -834,7 +835,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 		if (to > pageAreas.size()) {
 			return;
 		}
-		for (int wordIndex = info.RealStartElementIndex; wordIndex != endElementIndex && index < to; ++wordIndex, charIndex = 0) {
+		for (int wordIndex = info.RealStartElementIndex; wordIndex < endElementIndex && index < to; ++wordIndex, charIndex = 0) {
 			final ZLTextElement element = paragraph.getElement(wordIndex);
 			final ZLTextElementArea area = pageAreas.get(index);
 			if (element == area.Element) {
@@ -1280,7 +1281,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 		final int endElementIndex = info.EndElementIndex;
 		int charIndex = info.RealStartCharIndex;
 		ZLTextElementArea spaceElement = null;
-		for (int wordIndex = info.RealStartElementIndex; wordIndex != endElementIndex; ++wordIndex, charIndex = 0) {
+		for (int wordIndex = info.RealStartElementIndex; wordIndex < endElementIndex; ++wordIndex, charIndex = 0) {
 			final ZLTextElement element = paragraph.getElement(wordIndex);
 			final int width = getElementWidth(element, charIndex);
 			if (element == ZLTextElement.HSpace) {

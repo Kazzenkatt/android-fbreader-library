@@ -20,9 +20,16 @@
 package org.geometerplus.zlibrary.core.options;
 
 public abstract class ZLOption {
-	private final StringPair myId;
+	public final StringPair myId;
 	protected String myDefaultStringValue;
 	protected String mySpecialName;
+
+  public static class ConfigInstance {
+    public Config Instance() {
+      return org.geometerplus.zlibrary.core.options.Config.Instance();
+    }
+  }
+  public ConfigInstance Config = new ConfigInstance();
 
 	protected ZLOption(String group, String optionName, String defaultStringValue) {
 		myId = new StringPair(group, optionName);

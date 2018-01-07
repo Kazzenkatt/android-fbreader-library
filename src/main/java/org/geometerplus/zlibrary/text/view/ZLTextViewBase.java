@@ -187,7 +187,7 @@ abstract class ZLTextViewBase extends ZLView {
 		setTextStyle(myTextStyle.Parent);
 	}
 
-	protected final ZLPaintContext.ScalingType getScalingType(ZLTextImageElement imageElement) {
+	protected ZLPaintContext.ScalingType getScalingType(ZLTextImageElement imageElement) {
 		switch (getImageFitting()) {
 			default:
 			case none:

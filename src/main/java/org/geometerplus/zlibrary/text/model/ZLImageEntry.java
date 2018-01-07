@@ -29,7 +29,7 @@ public final class ZLImageEntry {
 	public final short VOffset;
 	public final boolean IsCover;
 
-	ZLImageEntry(Map<String,ZLImage> imageMap, String id, short vOffset, boolean isCover) {
+	public ZLImageEntry(Map<String,ZLImage> imageMap, String id, short vOffset, boolean isCover) {
 		myImageMap = imageMap;
 		Id = id;
 		VOffset = vOffset;

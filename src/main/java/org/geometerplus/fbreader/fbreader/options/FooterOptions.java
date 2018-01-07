@@ -22,7 +22,7 @@ package org.geometerplus.fbreader.fbreader.options;
 import org.geometerplus.zlibrary.core.options.*;
 
 public class FooterOptions {
-	enum ProgressDisplayType {
+	public enum ProgressDisplayType {
 		dontDisplay,
 		asPages,
 		asPercentage,

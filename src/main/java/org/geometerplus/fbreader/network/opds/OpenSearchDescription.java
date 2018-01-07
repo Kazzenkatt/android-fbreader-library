@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 
 import org.geometerplus.zlibrary.core.util.MimeType;
 
-class OpenSearchDescription {
+public class OpenSearchDescription {
 	public static OpenSearchDescription createDefault(String tmpl, MimeType mime) {
 		return new OpenSearchDescription(tmpl, -1, -1, mime);
 	}
@@ -36,7 +36,7 @@ class OpenSearchDescription {
 
 	public final int ItemsPerPage = 20;
 
-	OpenSearchDescription(String tmpl, int indexOffset, int pageOffset, MimeType mime) {
+	public OpenSearchDescription(String tmpl, int indexOffset, int pageOffset, MimeType mime) {
 		Template = tmpl;
 		IndexOffset = indexOffset;
 		PageOffset = pageOffset;

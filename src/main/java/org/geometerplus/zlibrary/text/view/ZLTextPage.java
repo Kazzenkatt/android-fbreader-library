@@ -21,14 +21,14 @@ package org.geometerplus.zlibrary.text.view;
 
 import java.util.ArrayList;
 
-final class ZLTextPage {
+public class ZLTextPage {
 	final ZLTextWordCursor StartCursor = new ZLTextWordCursor();
 	final ZLTextWordCursor EndCursor = new ZLTextWordCursor();
 	final ArrayList<ZLTextLineInfo> LineInfos = new ArrayList<ZLTextLineInfo>();
 	int Column0Height;
 	int PaintState = PaintStateEnum.NOTHING_TO_PAINT;
 
-	final ZLTextElementAreaVector TextElementMap = new ZLTextElementAreaVector();
+	public ZLTextElementAreaVector TextElementMap = new ZLTextElementAreaVector();
 
 	private int myColumnWidth;
 	private int myHeight;

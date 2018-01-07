@@ -32,7 +32,7 @@ public class ViewOptions {
 	public final ZLIntegerRangeOption TopMargin;
 	public final ZLIntegerRangeOption BottomMargin;
 	public final ZLIntegerRangeOption SpaceBetweenColumns;
-	public final ZLIntegerRangeOption ScrollbarType;
+	public ZLIntegerRangeOption ScrollbarType;
 	public final ZLIntegerRangeOption FooterHeight;
 	public final ZLStringOption ColorProfileName;
 

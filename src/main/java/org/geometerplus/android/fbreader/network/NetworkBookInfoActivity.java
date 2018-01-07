@@ -57,8 +57,8 @@ import org.geometerplus.android.fbreader.util.AndroidImageSynchronizer;
 import org.geometerplus.android.util.*;
 
 public class NetworkBookInfoActivity extends Activity implements NetworkLibrary.ChangeListener {
-	private NetworkBookTree myTree;
-	private NetworkBookItem myBook;
+	public NetworkBookTree myTree;
+	public NetworkBookItem myBook;
 
 	private final ZLResource myResource = ZLResource.resource("bookInfo");
 	private final BookCollectionShadow myBookCollection = new BookCollectionShadow();
@@ -194,7 +194,7 @@ public class NetworkBookInfoActivity extends Activity implements NetworkLibrary.
 		super.onDestroy();
 	}
 
-	private final void setupDescription() {
+	public final void setupDescription() {
 		setTextFromResource(R.id.network_book_description_title, "description");
 
 		CharSequence description = myBook.getSummary();
@@ -209,7 +209,7 @@ public class NetworkBookInfoActivity extends Activity implements NetworkLibrary.
 		);
 	}
 
-	private final void setupExtraLinks() {
+	public final void setupExtraLinks() {
 		final List<UrlInfo> extraLinks = myBook.getAllInfos(UrlInfo.Type.Related);
 		if (extraLinks.isEmpty()) {
 			findViewById(R.id.network_book_extra_links_title).setVisibility(View.GONE);
@@ -245,22 +245,22 @@ public class NetworkBookInfoActivity extends Activity implements NetworkLibrary.
 		}
 	}
 
-	private void setPairLabelTextFromResource(int id, String resourceKey) {
+	public void setPairLabelTextFromResource(int id, String resourceKey) {
 		((TextView)findViewById(id).findViewById(R.id.book_info_key))
 			.setText(myResource.getResource(resourceKey).getValue());
 	}
 
-	private void setPairLabelTextFromResource(int id, String resourceKey, int param) {
+	public void setPairLabelTextFromResource(int id, String resourceKey, int param) {
 		((TextView)findViewById(id).findViewById(R.id.book_info_key))
 			.setText(myResource.getResource(resourceKey).getValue(param));
 	}
 
-	private void setPairValueText(int id, CharSequence text) {
+	public void setPairValueText(int id, CharSequence text) {
 		final LinearLayout layout = (LinearLayout)findViewById(id);
 		((TextView)layout.findViewById(R.id.book_info_value)).setText(text);
 	}
 
-	private void setupInfo() {
+	public void setupInfo() {
 		setTextFromResource(R.id.network_book_info_title, "bookInfo");
 
 		setPairLabelTextFromResource(R.id.network_book_title, "title");
@@ -325,7 +325,7 @@ public class NetworkBookInfoActivity extends Activity implements NetworkLibrary.
 		setPairValueText(R.id.network_book_catalog, myBook.Link.getTitle());
 	}
 
-	private final void setupCover() {
+	public final void setupCover() {
 		final View rootView = findViewById(R.id.network_book_root);
 		final ImageView coverView = (ImageView)findViewById(R.id.network_book_cover);
 
@@ -373,7 +373,7 @@ public class NetworkBookInfoActivity extends Activity implements NetworkLibrary.
 		}
 	}
 
-	private final void setupButtons() {
+	public final void setupButtons() {
 		final int buttons[] = new int[] {
 				R.id.network_book_button0,
 				R.id.network_book_button1,

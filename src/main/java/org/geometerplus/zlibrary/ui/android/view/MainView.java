@@ -40,7 +40,7 @@ public abstract class MainView extends View {
 		super(context);
 	}
 
-	public final void setScreenBrightness(int percent) {
+	public void setScreenBrightness(int percent) {
 		if (percent < 1) {
 			percent = 1;
 		} else if (percent > 100) {
@@ -72,7 +72,7 @@ public abstract class MainView extends View {
 		}
 	}
 
-	public final int getScreenBrightness() {
+	public int getScreenBrightness() {
 		if (myColorLevel != null) {
 			return (myColorLevel - 0x60) * 25 / (0xFF - 0x60);
 		}

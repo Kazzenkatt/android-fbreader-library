@@ -19,9 +19,9 @@
 
 package org.geometerplus.zlibrary.core.options;
 
-final class StringPair {
-	final String Group;
-	final String Name;
+public class StringPair {
+	public final String Group;
+	public final String Name;
 
 	StringPair(String group, String name) {
 		Group = group.intern();

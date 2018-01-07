@@ -19,6 +19,7 @@
 
 package org.geometerplus.android.fbreader;
 
+import android.app.Activity;
 import android.view.View;
 import android.widget.RelativeLayout;
 
@@ -27,10 +28,10 @@ import org.geometerplus.fbreader.fbreader.ActionCode;
 import org.geometerplus.fbreader.fbreader.FBReaderApp;
 import org.geometerplus.zlibrary.ui.android.R;
 
-class SelectionPopup extends PopupPanel implements View.OnClickListener {
-	final static String ID = "SelectionPopup";
+public class SelectionPopup extends PopupPanel implements View.OnClickListener {
+	public final static String ID = "SelectionPopup";
 
-	SelectionPopup(FBReaderApp fbReader) {
+	public SelectionPopup(FBReaderApp fbReader) {
 		super(fbReader);
 	}
 
@@ -40,7 +41,7 @@ class SelectionPopup extends PopupPanel implements View.OnClickListener {
 	}
 
 	@Override
-	public void createControlPanel(FBReader activity, RelativeLayout root) {
+	public void createControlPanel(Activity activity, RelativeLayout root) {
 		if (myWindow != null && activity == myWindow.getContext()) {
 			return;
 		}
@@ -94,23 +95,17 @@ class SelectionPopup extends PopupPanel implements View.OnClickListener {
 	}
 
 	public void onClick(View view) {
-		switch (view.getId()) {
-			case R.id.selection_panel_copy:
-				Application.runAction(ActionCode.SELECTION_COPY_TO_CLIPBOARD);
-				break;
-			case R.id.selection_panel_share:
-				Application.runAction(ActionCode.SELECTION_SHARE);
-				break;
-			case R.id.selection_panel_translate:
-				Application.runAction(ActionCode.SELECTION_TRANSLATE);
-				break;
-			case R.id.selection_panel_bookmark:
-				Application.runAction(ActionCode.SELECTION_BOOKMARK);
-				break;
-			case R.id.selection_panel_close:
-				Application.runAction(ActionCode.SELECTION_CLEAR);
-				break;
-		}
+		int id = view.getId();
+		if (id == R.id.selection_panel_copy)
+			Application.runAction(ActionCode.SELECTION_COPY_TO_CLIPBOARD);
+		if (id == R.id.selection_panel_share)
+			Application.runAction(ActionCode.SELECTION_SHARE);
+		if (id == R.id.selection_panel_translate)
+            Application.runAction(ActionCode.SELECTION_TRANSLATE);
+		if (id == R.id.selection_panel_bookmark)
+            Application.runAction(ActionCode.SELECTION_BOOKMARK);
+		if (id == R.id.selection_panel_close)
+            Application.runAction(ActionCode.SELECTION_CLEAR);
 		Application.hideActivePopup();
 	}
 }

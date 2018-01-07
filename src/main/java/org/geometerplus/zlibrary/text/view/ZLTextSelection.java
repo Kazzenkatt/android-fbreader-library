@@ -22,7 +22,7 @@ package org.geometerplus.zlibrary.text.view;
 import org.geometerplus.zlibrary.core.util.ZLColor;
 import org.geometerplus.zlibrary.core.view.SelectionCursor;
 
-class ZLTextSelection extends ZLTextHighlighting {
+public class ZLTextSelection extends ZLTextHighlighting {
 	static class Point {
 		int X;
 		int Y;
