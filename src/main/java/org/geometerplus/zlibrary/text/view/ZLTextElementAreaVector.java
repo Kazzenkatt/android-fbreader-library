@@ -280,4 +280,39 @@ public class ZLTextElementAreaVector {
 		}
 		return null;
 	}
+
+    public boolean swapRtl(boolean rtlMode, int first, int end) {
+        boolean detected = false;
+        for (int i = first; i < end; i++) {
+            ZLTextElementArea e = myAreas.get(i);
+            if (e.Element instanceof ZLTextWord) {
+                boolean b = ZLTextView.isRtl(rtlMode, e.Element.toString());
+                if (rtlMode != b) {
+                    int rangeStart = i;
+                    int rangeEnd = i;
+                    while (rangeEnd < end && b == ZLTextView.isRtl(rtlMode, myAreas.get(rangeEnd).Element.toString()))
+                        rangeEnd++;
+                    int rangeLast = rangeEnd - 1;
+                    e = myAreas.get(rtlMode ? rangeLast : rangeStart);
+                    int XStart = e.XStart;
+                    ZLTextElementArea prev = null;
+                    for (int k = rtlMode ? rangeStart : rangeLast; rtlMode ? k <= rangeLast : k >= rangeStart; k += rtlMode ? 1 : -1) {
+                        e = myAreas.get(k);
+                        if (prev != null) {
+                            detected = true;
+                            XStart += prev.XStart - e.XEnd;
+                        }
+                        prev = e;
+                        int XWidth = e.XEnd - e.XStart;
+                        int XEnd = XStart + XWidth;
+                        e = new ZLTextElementArea(e.ParagraphIndex, e.ElementIndex, e.CharIndex, e.Length, e.isLastInElement(), e.AddHyphenationSign, e.ChangeStyle, e.Style, e.Element, XStart, XEnd, e.YStart, e.YEnd, e.ColumnIndex);
+                        myAreas.set(k, e);
+                        XStart = XEnd;
+                    }
+                    i = rangeLast;
+                }
+            }
+        }
+        return detected;
+    }
 }

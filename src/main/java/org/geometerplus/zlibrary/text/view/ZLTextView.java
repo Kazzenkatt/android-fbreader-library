@@ -61,11 +61,48 @@ public abstract class ZLTextView extends ZLTextViewBase {
 	private ZLTextRegion.Soul myOutlinedRegionSoul;
 	private boolean myShowOutline = true;
 
+	public boolean rtlDetected = false;
+	public boolean rtlMode = false;
 	public final ZLTextSelection mySelection = new ZLTextSelection(this);
 	private final Set<ZLTextHighlighting> myHighlightings =
 		Collections.synchronizedSet(new TreeSet<ZLTextHighlighting>());
 
 	private CursorManager myCursorManager;
+
+	public static boolean isRtl(boolean rtlMode, String s) {
+		if(isRtl(s))
+			return true;
+		if(rtlMode && isLtr(s))
+			return false;
+		if(!rtlMode)
+			return false;
+		return true;
+	}
+
+	public static boolean isRtl(String s) {
+		for(char c : s.toCharArray()) {
+			switch(Character.getDirectionality(c)) {
+				case Character.DIRECTIONALITY_RIGHT_TO_LEFT:
+				case Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC:
+				case Character.DIRECTIONALITY_RIGHT_TO_LEFT_EMBEDDING:
+				case Character.DIRECTIONALITY_RIGHT_TO_LEFT_OVERRIDE:
+					return true;
+			}
+		}
+		return false;
+	}
+
+	public static boolean isLtr(String s) {
+		for(char c : s.toCharArray()) {
+			switch(Character.getDirectionality(c)) {
+				case Character.DIRECTIONALITY_LEFT_TO_RIGHT:
+				case Character.DIRECTIONALITY_LEFT_TO_RIGHT_EMBEDDING:
+				case Character.DIRECTIONALITY_LEFT_TO_RIGHT_OVERRIDE:
+					return true;
+			}
+		}
+		return false;
+	}
 
 	public ZLTextView(ZLApplication application) {
 		super(application);
@@ -86,6 +123,10 @@ public abstract class ZLTextView extends ZLTextViewBase {
 			if (paragraphsNumber > 0) {
 				myCurrentPage.moveStartCursor(myCursorManager.get(0));
 			}
+			String ln = myModel.getLanguage();
+			if (ln != null)
+				rtlMode = ln.startsWith("ar") || ln.startsWith("ps") || ln.startsWith("fa") || ln.startsWith("iw") || ln.startsWith("he");
+			rtlDetected = false;
 		}
 		Application.getViewWidget().reset();
 	}
@@ -361,7 +402,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 			}
 			final ZLTextElementArea area = mySelection.getStartArea(page);
 			if (area != null) {
-				return new ZLTextSelection.Point(area.XStart, (area.YStart + area.YEnd) / 2);
+                return new ZLTextSelection.Point(rtlMode ? area.XEnd : area.XStart, (area.YStart + area.YEnd) / 2);
 			}
 		} else {
 			if (mySelection.hasPartAfterPage(page)) {
@@ -369,7 +410,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 			}
 			final ZLTextElementArea area = mySelection.getEndArea(page);
 			if (area != null) {
-				return new ZLTextSelection.Point(area.XEnd, (area.YStart + area.YEnd) / 2);
+                return new ZLTextSelection.Point(rtlMode ? area.XStart: area.XEnd, (area.YStart + area.YEnd) / 2);
 			}
 		}
 		return null;
@@ -464,19 +505,21 @@ public abstract class ZLTextView extends ZLTextViewBase {
 
 		final ArrayList<ZLTextLineInfo> lineInfos = page.LineInfos;
 		final int[] labels = new int[lineInfos.size() + 1];
-		int x = getLeftMargin();
+		int x = (rtlMode ? ((page.twoColumnView() ? page.getTextWidth() * 2 + getSpaceBetweenColumns() : page.getTextWidth()) + getLeftMargin()) : getLeftMargin());
 		int y = getTopMargin();
 		int index = 0;
 		int columnIndex = 0;
 		ZLTextLineInfo previousInfo = null;
 		for (ZLTextLineInfo info : lineInfos) {
 			info.adjust(previousInfo);
+			int first = page.TextElementMap.size();
 			prepareTextLine(page, info, x, y, columnIndex);
+			rtlDetected |= page.TextElementMap.swapRtl(rtlMode, first, page.TextElementMap.size());
 			y += info.Height + info.Descent + info.VSpaceAfter;
 			labels[++index] = page.TextElementMap.size();
 			if (index == page.Column0Height) {
 				y = getTopMargin();
-				x += page.getTextWidth() + getSpaceBetweenColumns();
+				x += (page.getTextWidth() + getSpaceBetweenColumns()) * (rtlMode ? -1 : 1);
 				columnIndex = 1;
 			}
 			previousInfo = info;
@@ -484,7 +527,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 
 		final List<ZLTextHighlighting> hilites = findHilites(page);
 
-		x = getLeftMargin();
+		x = rtlMode ? ((page.twoColumnView() ? page.getTextWidth() * 2 + getSpaceBetweenColumns() : page.getTextWidth()) + getLeftMargin()) : getLeftMargin();
 		y = getTopMargin();
 		index = 0;
 		for (ZLTextLineInfo info : lineInfos) {
@@ -493,7 +536,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 			++index;
 			if (index == page.Column0Height) {
 				y = getTopMargin();
-				x += page.getTextWidth() + getSpaceBetweenColumns();
+				x += (page.getTextWidth() + getSpaceBetweenColumns()) * (rtlMode ? -1 : 1);
 			}
 		}
 
@@ -1256,15 +1299,15 @@ public abstract class ZLTextView extends ZLTextViewBase {
 		final boolean endOfParagraph = info.isEndOfParagraph();
 		boolean wordOccurred = false;
 		boolean changeStyle = true;
-		x += info.LeftIndent;
+		x += info.LeftIndent * (rtlMode ? -1 : 1);
 
 		final int maxWidth = page.getTextWidth();
 		switch (getTextStyle().getAlignment()) {
 			case ZLTextAlignmentType.ALIGN_RIGHT:
-				x += maxWidth - getTextStyle().getRightIndent(metrics()) - info.Width;
+                x += (maxWidth - getTextStyle().getRightIndent(metrics()) - info.Width) * (rtlMode ? 0 : 1);
 				break;
 			case ZLTextAlignmentType.ALIGN_CENTER:
-				x += (maxWidth - getTextStyle().getRightIndent(metrics()) - info.Width) / 2;
+				x += ((maxWidth - getTextStyle().getRightIndent(metrics()) - info.Width) / 2) * (rtlMode ? -1 : 1);
 				break;
 			case ZLTextAlignmentType.ALIGN_JUSTIFY:
 				if (!endOfParagraph && (paragraphCursor.getElement(info.EndElementIndex) != ZLTextElement.AfterParagraph)) {
@@ -1272,6 +1315,8 @@ public abstract class ZLTextView extends ZLTextViewBase {
 				}
 				break;
 			case ZLTextAlignmentType.ALIGN_LEFT:
+                x -= (maxWidth - getTextStyle().getLeftIndent(metrics()) - info.Width) * (rtlMode ? 1 : 0);
+				break;
 			case ZLTextAlignmentType.ALIGN_UNDEFINED:
 				break;
 		}
@@ -1295,12 +1340,12 @@ public abstract class ZLTextView extends ZLTextViewBase {
 							true, // is last in element
 							false, // add hyphenation sign
 							false, // changed style
-							getTextStyle(), element, x, x + spaceLength, y, y, columnIndex
+							getTextStyle(), element, (rtlMode ? x-spaceLength : x), (rtlMode ? x : x + spaceLength), y, y, columnIndex
 						);
 					} else {
 						spaceElement = null;
 					}
-					x += spaceLength;
+					x += spaceLength * (rtlMode ? -1 : 1);
 					fullCorrection -= correction;
 					wordOccurred = false;
 					--spaceCounter;
@@ -1319,7 +1364,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 					true, // is last in element
 					false, // add hyphenation sign
 					changeStyle, getTextStyle(), element,
-					x, x + width - 1, y - height + 1, y + descent, columnIndex
+					(rtlMode ? x-width : x), (rtlMode ? x : x + width) - 1, y - height + 1, y + descent, columnIndex
 				));
 				changeStyle = false;
 				wordOccurred = true;
@@ -1327,7 +1372,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 				applyStyleChangeElement(element);
 				changeStyle = true;
 			}
-			x += width;
+            x += width * (rtlMode ? -1 : 1);
 		}
 		if (!endOfParagraph) {
 			final int len = info.EndCharIndex;
@@ -1345,7 +1390,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 						false, // is last in element
 						addHyphenationSign,
 						changeStyle, getTextStyle(), word,
-						x, x + width - 1, y - height + 1, y + descent, columnIndex
+						(rtlMode ? x-width : x), (rtlMode ? (x + 1) : (x + width - 1)), y - height + 1, y + descent, columnIndex
 					)
 				);
 			}
