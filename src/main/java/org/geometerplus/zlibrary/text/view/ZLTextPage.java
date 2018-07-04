@@ -33,6 +33,7 @@ public class ZLTextPage {
 	private int myColumnWidth;
 	private int myHeight;
 	private boolean myTwoColumnView;
+	public int topMargin;
 
 	void setSize(int columnWidth, int height, boolean twoColumnView, boolean keepEndNotStart) {
 		if (myColumnWidth == columnWidth && myHeight == height && myColumnWidth == columnWidth) {

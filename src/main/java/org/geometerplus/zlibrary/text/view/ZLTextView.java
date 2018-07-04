@@ -506,7 +506,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 		final ArrayList<ZLTextLineInfo> lineInfos = page.LineInfos;
 		final int[] labels = new int[lineInfos.size() + 1];
 		int x = (rtlMode ? ((page.twoColumnView() ? page.getTextWidth() * 2 + getSpaceBetweenColumns() : page.getTextWidth()) + getLeftMargin()) : getLeftMargin());
-		int y = getTopMargin();
+		int y = getTopMargin() + page.topMargin;
 		int index = 0;
 		int columnIndex = 0;
 		ZLTextLineInfo previousInfo = null;
@@ -518,7 +518,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 			y += info.Height + info.Descent + info.VSpaceAfter;
 			labels[++index] = page.TextElementMap.size();
 			if (index == page.Column0Height) {
-				y = getTopMargin();
+				y = getTopMargin() + page.topMargin;
 				x += (page.getTextWidth() + getSpaceBetweenColumns()) * (rtlMode ? -1 : 1);
 				columnIndex = 1;
 			}
@@ -528,14 +528,14 @@ public abstract class ZLTextView extends ZLTextViewBase {
 		final List<ZLTextHighlighting> hilites = findHilites(page);
 
 		x = rtlMode ? ((page.twoColumnView() ? page.getTextWidth() * 2 + getSpaceBetweenColumns() : page.getTextWidth()) + getLeftMargin()) : getLeftMargin();
-		y = getTopMargin();
+		y = getTopMargin() + page.topMargin;
 		index = 0;
 		for (ZLTextLineInfo info : lineInfos) {
 			drawTextLine(page, hilites, info, labels[index], labels[index + 1]);
 			y += info.Height + info.Descent + info.VSpaceAfter;
 			++index;
 			if (index == page.Column0Height) {
-				y = getTopMargin();
+				y = getTopMargin() + page.topMargin;
 				x += (page.getTextWidth() + getSpaceBetweenColumns()) * (rtlMode ? -1 : 1);
 			}
 		}
@@ -968,6 +968,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 	}
 
 	private void buildInfos(ZLTextPage page, ZLTextWordCursor start, ZLTextWordCursor result) {
+		ZLTextFixedPosition end = (result.isNull() || result.samePositionAs(start)) ? null : new ZLTextFixedPosition(result);
 		result.setCursor(start);
 		int textAreaHeight = page.getTextHeight();
 		page.LineInfos.clear();
@@ -995,6 +996,9 @@ public abstract class ZLTextView extends ZLTextViewBase {
 					}
 				}
 				textAreaHeight -= info.VSpaceAfter;
+				if (end != null && result.compareTo(end) >= 0) {
+					break;
+				}
 				result.moveTo(info.EndElementIndex, info.EndCharIndex);
 				page.LineInfos.add(info);
 				if (textAreaHeight < 0) {
@@ -1017,6 +1021,23 @@ public abstract class ZLTextView extends ZLTextViewBase {
 				 (!result.getParagraphCursor().isEndOfSection() ||
 				  page.LineInfos.size() == page.Column0Height)
 				);
+		if (end != null && result.compareTo(end) >= 0) {
+			if ((info.EndElementIndex != info.ParagraphCursorLength || nextParagraph) && textAreaHeight >= 0 && (!result.getParagraphCursor().isEndOfSection() || page.LineInfos.size() == page.Column0Height))
+				page.topMargin = textAreaHeight;
+			else
+				page.topMargin = 0;
+			int last = page.LineInfos.size() - 1;
+			if (last >= 0) {
+				info = page.LineInfos.get(last);
+				if (end.compareTo(new ZLTextFixedPosition(info.ParagraphCursor.Index, info.EndElementIndex, info.EndCharIndex)) < 0) {
+					info.EndElementIndex = end.ElementIndex;
+					info.EndCharIndex = end.CharIndex;
+				}
+			}
+			result.moveTo(end);
+		} else {
+			page.topMargin = 0;
+		}
 		resetTextStyle();
 	}
 
@@ -1288,7 +1309,7 @@ public abstract class ZLTextView extends ZLTextViewBase {
 	}
 
 	private void prepareTextLine(ZLTextPage page, ZLTextLineInfo info, int x, int y, int columnIndex) {
-		y = Math.min(y + info.Height, getTopMargin() + page.getTextHeight() - 1);
+		y = Math.min(y + info.Height, getTopMargin() + page.getTextHeight() + page.topMargin - 1);
 
 		final ZLPaintContext context = getContext();
 		final ZLTextParagraphCursor paragraphCursor = info.ParagraphCursor;
@@ -1437,6 +1458,19 @@ public abstract class ZLTextView extends ZLTextViewBase {
 				turnPage(false, ScrollingMode.NO_OVERLAPPING, 0);
 			}
 		}
+	}
+
+	public final synchronized void gotoPosition(ZLTextPosition start, ZLTextPosition end) {
+			Application.getViewWidget().reset();
+			myCurrentPage.StartCursor.moveTo(start);
+      if(end == null)
+        myCurrentPage.EndCursor.reset();
+      else
+		    myCurrentPage.EndCursor.moveTo(end);
+  		myCurrentPage.PaintState = PaintStateEnum.START_IS_KNOWN;
+			myPreviousPage.reset();
+			myNextPage.reset();
+			preparePaintInfo(myCurrentPage);
 	}
 
 	protected synchronized void preparePaintInfo() {
