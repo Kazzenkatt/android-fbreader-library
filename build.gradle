@@ -1,41 +1,47 @@
 buildscript {
     repositories {
         mavenLocal()
-        jcenter()
+        mavenCentral()
         google()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:4.0.2'
-        classpath 'digital.wup:android-maven-publish:3.6.2'
+        classpath 'com.android.tools.build:gradle:8.5.2'
     }
 }
 
 repositories {
     mavenLocal()
-    jcenter()
+    mavenCentral()
     google()
 }
 
 apply plugin: 'com.android.library'
-apply plugin: 'maven'
+apply plugin: 'maven-publish'
 apply plugin: 'signing'
-apply plugin: 'digital.wup.android-maven-publish' // 'gradle publishToMavenLocal' and 'publish' tasks
 
 android {
-    compileSdkVersion 21
-    ndkVersion "16.1.4479499"
+    namespace 'org.geometerplus.zlibrary.ui.android'
+    compileSdkVersion 35
+    buildToolsVersion "35.0.0"
+    // ndkVersion "23.2.8568313"  // Let Gradle use default NDK
+    
+    buildFeatures {
+        aidl = true
+        buildConfig = true
+    }
+    
     defaultConfig {
-        minSdkVersion 9
-        targetSdkVersion 21
+        minSdkVersion 24
+        targetSdkVersion 35
         versionCode 1
-        versionName "0.1.18"
+        versionName "0.1.20-sdk35-androidx"
         consumerProguardFiles 'consumer-proguard-rules.pro'
         ndk {
-            abiFilters "armeabi", "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+            abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
         }
     }
 
-    lintOptions {
+    lint {
         disable 'WrongViewCast'
     }
 
@@ -50,6 +56,11 @@ android {
             path 'src/main/jni/Android.mk'
         }
     }
+    
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
 }
 
 // https://docs.gradle.org/current/userguide/publishing_maven.html
@@ -61,12 +72,12 @@ task javadoc(type: Javadoc) {
 }
 
 task javadocJar(type: Jar, dependsOn: javadoc) {
-    classifier = 'javadoc'
+    archiveClassifier = 'javadoc'
     from javadoc.destinationDir
 }
 
 task sourcesJar(type: Jar) {
-    classifier = 'sources'
+    archiveClassifier = 'sources'
     from android.sourceSets.main.java.srcDirs
 }
 
@@ -74,61 +85,64 @@ def prop(String name) {
     project.hasProperty(name) ? project.getProperty(name) : null
 }
 
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            groupId 'com.github.axet.fbreader'
-            artifactId 'library'
-            version android.defaultConfig.versionName
+afterEvaluate {
+    publishing {
+        publications {
+            release(MavenPublication) {
+                groupId = 'com.github.axet.fbreader'
+                artifactId = 'library'
+                version = '0.1.19-sdk35-16kb'
+                
+                // Publish the AAR artifact
+                artifact(tasks.named("bundleReleaseAar").get())
+                artifact sourcesJar
 
-            from components.android
-            artifact sourcesJar
-            artifact javadocJar
-
-            pom {
-                name = 'Android FBReader Library'
-                description = 'FBReader base classes.'
-                url = 'https://gitlab.com/axet/android-fbreader-library'
-                licenses {
-                    license {
-                        name = 'GPLv2'
-                        url = 'https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt'
+                pom {
+                    name = 'Android FBReader Library'
+                    description = 'FBReader base classes with 16 KB page size support'
+                    url = 'https://gitlab.com/axet/android-fbreader-library'
+                    
+                    withXml {
+                        def dependenciesNode = asNode().appendNode('dependencies')
+                        configurations.api.allDependencies.each {
+                            if (it.group != null && it.name != null) {
+                                def dependencyNode = dependenciesNode.appendNode('dependency')
+                                dependencyNode.appendNode('groupId', it.group)
+                                dependencyNode.appendNode('artifactId', it.name)
+                                dependencyNode.appendNode('version', it.version)
+                                dependencyNode.appendNode('scope', 'compile')
+                            }
+                        }
                     }
-                }
-                developers {
-                    developer {
-                        id = 'axet'
-                        name = 'Alexey Kuznetsov'
-                        email = 'axet@me.com'
+                    
+                    licenses {
+                        license {
+                            name = 'GPLv2'
+                            url = 'https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt'
+                        }
                     }
-                }
-                scm {
-                    connection = 'scm:git:' + pom.url.get()
-                    developerConnection = 'scm:git:' + pom.url.get()
-                    url = pom.url
+                    developers {
+                        developer {
+                            id = 'axet'
+                            name = 'Alexey Kuznetsov'
+                            email = 'axet@me.com'
+                        }
+                    }
+                    scm {
+                        connection = 'scm:git:' + pom.url.get()
+                        developerConnection = 'scm:git:' + pom.url.get()
+                        url = pom.url
+                    }
                 }
             }
         }
     }
-    repositories {
-        maven {
-            def releasesRepoUrl = "https://oss.sonatype.org/service/local/staging/deploy/maven2/"
-            def snapshotsRepoUrl = "https://oss.sonatype.org/content/repositories/snapshots/"
-            url = version.endsWith('SNAPSHOT') ? snapshotsRepoUrl : releasesRepoUrl
-            credentials {
-                username prop('ossrhUsername')
-                password prop('ossrhPassword')
-            }
-        }
-    }
-}
-
-signing {
-    sign publishing.publications.mavenJava
 }
 
 dependencies {
-    implementation 'com.android.support:support-v4:21.0.3'
+    implementation 'androidx.core:core:1.12.0'
+    implementation 'androidx.collection:collection:1.3.0'
+    implementation 'androidx.cursoradapter:cursoradapter:1.0.0'
     api 'com.github.axet.fbreader:ambilwarna:1.0' // compile project(':ambilWarna')
     api 'com.github.axet.fbreader:androidfilechooser:5.0' // compile project(':androidFileChooser')
     api 'com.github.axet.fbreader:dragsortlistview:0.6.1' // compile project(':dragSortListview')

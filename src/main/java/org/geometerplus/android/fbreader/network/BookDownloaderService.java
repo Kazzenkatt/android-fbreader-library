@@ -218,15 +218,19 @@ public class BookDownloaderService extends Service {
 		final String contentText = success ?
 			resource.getResource("downloadComplete").getValue() :
 			resource.getResource("downloadFailed").getValue();
-		final Notification notification = new Notification(
-			android.R.drawable.stat_sys_download_done,
-			tickerText,
-			System.currentTimeMillis()
-		);
-		notification.flags |= Notification.FLAG_AUTO_CANCEL;
 		final Intent intent = success ? getFBReaderIntent(file) : new Intent();
-		final PendingIntent contentIntent = PendingIntent.getActivity(this, 0, intent, 0);
-		notification.setLatestEventInfo(getApplicationContext(), title, contentText, contentIntent);
+		final PendingIntent contentIntent = PendingIntent.getActivity(this, 0, intent, 
+			PendingIntent.FLAG_IMMUTABLE);
+		
+		final Notification notification = new Notification.Builder(this)
+			.setSmallIcon(android.R.drawable.stat_sys_download_done)
+			.setTicker(tickerText)
+			.setWhen(System.currentTimeMillis())
+			.setContentTitle(title)
+			.setContentText(contentText)
+			.setContentIntent(contentIntent)
+			.setAutoCancel(true)
+			.build();
 		return notification;
 	}
 
